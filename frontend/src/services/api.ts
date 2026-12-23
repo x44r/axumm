@@ -4,6 +4,7 @@ import { Product, CartItem } from '@/types';
 // ── Products ──────────────────────────────────────────────────────────────────
 
 export const getProducts = async (): Promise<Product[]> => {
+  if (!supabase) return [];
   const { data, error } = await supabase
     .from('products')
     .select('*')
