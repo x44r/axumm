@@ -1,3 +1,4 @@
+import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import App from './App';
 import LoginPage from './pages/LoginPage';
@@ -19,13 +20,8 @@ export default function AppRouter() {
   return (
     <AuthProvider>
       <Routes>
-        {/* Public store */}
         <Route path="/*" element={<App />} />
-
-        {/* Login — for everyone, admins get redirected to dashboard */}
         <Route path="/login" element={<LoginPage />} />
-
-        {/* Admin dashboard — protected */}
         <Route
           path="/dashboard/*"
           element={
