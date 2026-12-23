@@ -1,0 +1,104 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+
+  body {
+    @apply bg-[#FAF7F2] text-[#2C1810];
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply bg-[#2C1810] text-[#D4AF37] px-8 py-3 font-medium tracking-widest uppercase text-sm
+           transition-all duration-300 hover:bg-[#D4AF37] hover:text-[#2C1810]
+           border border-[#2C1810] hover:border-[#D4AF37] active:scale-95;
+  }
+
+  .btn-gold {
+    @apply bg-[#D4AF37] text-[#2C1810] px-8 py-3 font-medium tracking-widest uppercase text-sm
+           transition-all duration-300 hover:bg-[#B8962E] hover:text-white
+           border border-[#D4AF37] active:scale-95;
+  }
+
+  .btn-outline {
+    @apply border border-[#2C1810]/30 text-[#2C1810] px-6 py-2.5 text-sm font-medium tracking-wider uppercase
+           transition-all duration-300 hover:border-[#D4AF37] hover:text-[#D4AF37] active:scale-95;
+  }
+
+  .artifact-card {
+    @apply bg-white border border-[#E8DDD0] transition-all duration-500
+           hover:shadow-[0_8px_40px_rgba(44,24,16,0.12)] hover:-translate-y-1;
+  }
+
+  .section-label {
+    @apply text-xs tracking-[0.3em] uppercase text-[#D4AF37] font-medium mb-3;
+  }
+
+  .divider-gold {
+    @apply w-16 h-px bg-[#D4AF37] mx-auto my-6;
+  }
+
+  .filter-pill {
+    @apply px-4 py-1.5 text-xs tracking-widest uppercase border border-[#2C1810]/20
+           text-[#2C1810]/70 transition-all duration-200 cursor-pointer
+           hover:border-[#D4AF37] hover:text-[#D4AF37];
+  }
+
+  .filter-pill-active {
+    @apply px-4 py-1.5 text-xs tracking-widest uppercase border border-[#D4AF37]
+           bg-[#D4AF37] text-[#2C1810] font-semibold cursor-pointer;
+  }
+
+  .nav-link {
+    @apply text-xs tracking-[0.2em] uppercase text-[#2C1810]/70 font-medium
+           transition-colors duration-200 hover:text-[#D4AF37] cursor-pointer;
+  }
+
+  .input-museum {
+    @apply w-full border border-[#2C1810]/20 bg-white px-4 py-3 text-sm text-[#2C1810]
+           placeholder-[#2C1810]/40 focus:outline-none focus:border-[#D4AF37]
+           transition-colors duration-200;
+  }
+
+  .badge-sample {
+    @apply text-[10px] tracking-[0.2em] uppercase bg-[#D4AF37]/15 text-[#B8962E]
+           border border-[#D4AF37]/30 px-2 py-0.5 font-medium;
+  }
+
+  .condition-dot {
+    @apply inline-block w-2 h-2 rounded-full mr-1.5;
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.7s ease-out forwards;
+}
+
+.animate-fade-in {
+  animation: fade-in 0.5s ease-out forwards;
+}
+
+.delay-100 { animation-delay: 0.1s; opacity: 0; }
+.delay-200 { animation-delay: 0.2s; opacity: 0; }
+.delay-300 { animation-delay: 0.3s; opacity: 0; }
+.delay-400 { animation-delay: 0.4s; opacity: 0; }
