@@ -3,9 +3,10 @@ import { persist } from 'zustand/middleware';
 import { Language, Product, CartItem, Order } from '@/types';
 
 interface AppState {
-  // Language
   language: Language;
   setLanguage: (lang: Language) => void;
+  darkMode: boolean;
+  toggleDarkMode: () => void;
   
   // Cart
   cart: CartItem[];
@@ -50,12 +51,16 @@ interface AppState {
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
-      // Language
       language: 'en',
       setLanguage: (lang) => {
         set({ language: lang });
         document.documentElement.lang = lang;
-        document.documentElement.dir = lang === 'am' ? 'ltr' : 'ltr';
+      },
+      darkMode: false,
+      toggleDarkMode: () => {
+        const next = !get().darkMode;
+        set({ darkMode: next });
+        document.documentElement.classList.toggle('dark', next);
       },
       
       // Cart
@@ -148,9 +153,10 @@ export const useAppStore = create<AppState>()(
     }),
     {
       name: 'axum-gallery-store',
-      partialize: (state) => ({
-        language: state.language,
-      }),
+      partialize: (state) => ({ language: state.language, darkMode: state.darkMode }),
+      onRehydrateStorage: () => (state) => {
+        if (state?.darkMode) document.documentElement.classList.add('dark');
+      },
     }
   )
 );

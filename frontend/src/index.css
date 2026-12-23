@@ -6,15 +6,12 @@
 
 @layer base {
   html { scroll-behavior: smooth; }
-
   body {
     @apply bg-[#FAF7F2] text-[#2C1810];
     font-family: 'Inter', sans-serif;
   }
-
-  h1, h2, h3, h4 {
-    font-family: 'Playfair Display', Georgia, serif;
-  }
+  .dark body { background: #1A0F0A; color: #FAF7F2; }
+  h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; }
 }
 
 @layer components {
@@ -78,6 +75,11 @@
   .condition-dot {
     @apply inline-block w-2 h-2 rounded-full mr-1.5;
   }
+}
+
+@keyframes kenburns {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
 }
 
 @keyframes fade-up {

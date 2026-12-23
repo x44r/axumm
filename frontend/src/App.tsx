@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ShoppingBag, Menu, X, Search, ChevronDown, Star, Shield, Award, Mail, Phone, MapPin, LogIn } from 'lucide-react';
+import { ShoppingBag, Menu, X, Search, ChevronDown, Star, Shield, Award, Mail, Phone, MapPin, LogIn, Globe, Moon, Sun } from 'lucide-react';
 import { useAppStore } from '@/store';
 import { Product } from '@/types';
 import { artifactCategories, regions, conditions } from '@/data/artifacts';
@@ -11,7 +11,9 @@ import CartSidebar from '@/components/artifact/CartSidebar';
 import CheckoutModal from '@/components/artifact/CheckoutModal';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
-const NAV_LINKS = ['Home', 'Shop', 'About', 'Contact'];
+const NAV_LINKS_EN = ['Home', 'Shop', 'About', 'Contact'];
+const NAV_LINKS_AM = ['መነሻ', 'ስብስቡ', 'ስለእኛ', 'አግኙን'];
+const NAV_IDS     = ['home', 'shop', 'about', 'contact'];
 
 function scrollTo(id: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -22,6 +24,8 @@ function Navbar({ cartCount, onCartOpen }: { cartCount: number; onCartOpen: () =
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const navigate = useNavigate();
+  const { language, setLanguage, darkMode, toggleDarkMode } = useAppStore();
+  const navLabels = language === 'en' ? NAV_LINKS_EN : NAV_LINKS_AM;
 
   useEffect(() => {
     const fn = () => setScrolled(window.scrollY > 40);
@@ -31,30 +35,42 @@ function Navbar({ cartCount, onCartOpen }: { cartCount: number; onCartOpen: () =
 
   return (
     <nav className={`fixed top-0 left-0 right-0 z-40 transition-all duration-500 ${
-      scrolled ? 'bg-[#FAF7F2]/95 backdrop-blur-md shadow-sm border-b border-[#E8DDD0]' : 'bg-transparent'
+      scrolled ? 'bg-[#FAF7F2]/95 dark:bg-[#1A0F0A]/95 backdrop-blur-md shadow-sm border-b border-[#E8DDD0] dark:border-[#3a2a1a]' : 'bg-transparent'
     }`}>
       <div className="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-        {/* Logo */}
         <button onClick={() => scrollTo('home')} className="flex flex-col leading-none">
-          <span className="font-serif text-xl text-[#2C1810] tracking-wide">Axum</span>
+          <span className="font-serif text-xl text-[#2C1810] dark:text-[#FAF7F2] tracking-wide">Axum</span>
           <span className="text-[9px] tracking-[0.35em] uppercase text-[#D4AF37]">Artifact Gallery</span>
         </button>
 
-        {/* Desktop nav */}
         <div className="hidden md:flex items-center gap-8">
-          {NAV_LINKS.map(l => (
-            <button key={l} onClick={() => scrollTo(l.toLowerCase())} className="nav-link">
-              {l}
-            </button>
+          {NAV_IDS.map((id, i) => (
+            <button key={id} onClick={() => scrollTo(id)} className="nav-link">{navLabels[i]}</button>
           ))}
         </div>
 
-        {/* Cart + mobile menu */}
-        <div className="flex items-center gap-4">
-          <button onClick={() => navigate('/login')} className="p-2 text-[#2C1810] hover:text-[#D4AF37] transition-colors" title="Sign In">
+        <div className="flex items-center gap-3">
+          {/* Language toggle */}
+          <button
+            onClick={() => setLanguage(language === 'en' ? 'am' : 'en')}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded border border-[#D4AF37]/50 text-[#D4AF37] hover:bg-[#D4AF37]/10 transition-colors text-xs font-medium"
+          >
+            <Globe className="w-3.5 h-3.5" />
+            {language === 'en' ? 'አማ' : 'EN'}
+          </button>
+
+          {/* Dark mode toggle */}
+          <button
+            onClick={toggleDarkMode}
+            className="p-2 rounded border border-[#2C1810]/20 dark:border-[#FAF7F2]/20 text-[#2C1810] dark:text-[#FAF7F2] hover:border-[#D4AF37] hover:text-[#D4AF37] transition-colors"
+          >
+            {darkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+          </button>
+
+          <button onClick={() => navigate('/login')} className="p-2 text-[#2C1810] dark:text-[#FAF7F2] hover:text-[#D4AF37] transition-colors">
             <LogIn className="w-5 h-5" />
           </button>
-          <button onClick={onCartOpen} className="relative p-2 text-[#2C1810] hover:text-[#D4AF37] transition-colors">
+          <button onClick={onCartOpen} className="relative p-2 text-[#2C1810] dark:text-[#FAF7F2] hover:text-[#D4AF37] transition-colors">
             <ShoppingBag className="w-5 h-5" />
             {cartCount > 0 && (
               <span className="absolute -top-1 -right-1 w-4 h-4 bg-[#D4AF37] text-[#2C1810] text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -62,18 +78,17 @@ function Navbar({ cartCount, onCartOpen }: { cartCount: number; onCartOpen: () =
               </span>
             )}
           </button>
-          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2 text-[#2C1810]">
+          <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden p-2 text-[#2C1810] dark:text-[#FAF7F2]">
             {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden bg-[#FAF7F2] border-t border-[#E8DDD0] px-6 py-4 flex flex-col gap-4">
-          {NAV_LINKS.map(l => (
-            <button key={l} onClick={() => { scrollTo(l.toLowerCase()); setMenuOpen(false); }} className="nav-link text-left py-1">
-              {l}
+        <div className="md:hidden bg-[#FAF7F2] dark:bg-[#1A0F0A] border-t border-[#E8DDD0] dark:border-[#3a2a1a] px-6 py-4 flex flex-col gap-4">
+          {NAV_IDS.map((id, i) => (
+            <button key={id} onClick={() => { scrollTo(id); setMenuOpen(false); }} className="nav-link text-left py-1">
+              {navLabels[i]}
             </button>
           ))}
         </div>
@@ -83,44 +98,111 @@ function Navbar({ cartCount, onCartOpen }: { cartCount: number; onCartOpen: () =
 }
 
 // ── Hero ──────────────────────────────────────────────────────────────────────
+const HERO_SLIDES = [
+  {
+    image: 'https://images.unsplash.com/photo-1515562141207-7a88fb7ce338?w=1600&q=80',
+    top: { en: 'Adorn Yourself With',      am: 'ራስዎን ያስጌጡ' },
+    em:  { en: 'Ancient Gold',              am: 'ጥንታዊ ወርቅ' },
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=1600&q=80',
+    top: { en: 'Necklaces Worn By',         am: 'የኢትዮጵያ ንግስቶች' },
+    em:  { en: 'Ethiopian Queens',          am: 'ያደረጉት አንገትሃር' },
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1611591437281-460bfbe1220a?w=1600&q=80',
+    top: { en: 'Timeless Jewelry,',         am: 'ዘመን የማይሽረው ጌጣጌጥ' },
+    em:  { en: 'Eternal Stories',           am: 'ዘላለማዊ ታሪኮች' },
+  },
+  {
+    image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?w=1600&q=80',
+    top: { en: 'Crafted Centuries Ago,',    am: 'ከዘመናት በፊት የተሰራ' },
+    em:  { en: 'Yours Today',               am: 'ዛሬ የእርስዎ ነው' },
+  },
+];
+
 function Hero({ onShop }: { onShop: () => void }) {
+  const { language } = useAppStore();
+  const [idx, setIdx] = useState(0);
+
+  useEffect(() => {
+    const t = setInterval(() => setIdx(i => (i + 1) % HERO_SLIDES.length), 5000);
+    return () => clearInterval(t);
+  }, []);
+
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
-      {/* Background */}
-      <div className="absolute inset-0">
-        <img
-          src="https://images.unsplash.com/photo-1608889825103-eb5ed706fc64?w=1600&q=80"
-          alt="Ancient artifacts"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#2C1810]/75 via-[#2C1810]/50 to-[#2C1810]/80" />
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#2C1810]">
+      {/* All slides always in DOM — active one fades in, no white flash */}
+      {HERO_SLIDES.map((s, i) => (
+        <div
+          key={i}
+          className="absolute inset-0"
+          style={{
+            opacity: i === idx ? 1 : 0,
+            transition: 'opacity 1.4s cubic-bezier(0.4,0,0.2,1)',
+            zIndex: i === idx ? 1 : 0,
+          }}
+        >
+          <img
+            src={s.image}
+            alt=""
+            className="w-full h-full object-cover"
+            style={{ animation: i === idx ? 'kenburns 6s ease-out forwards' : 'none' }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#2C1810]/70 via-[#2C1810]/40 to-[#2C1810]/85" />
+        </div>
+      ))}
+
+      {/* Dots */}
+      <div className="absolute bottom-20 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+        {HERO_SLIDES.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => setIdx(i)}
+            style={{
+              width: i === idx ? '24px' : '8px',
+              height: '8px',
+              borderRadius: '4px',
+              background: i === idx ? '#D4AF37' : 'rgba(255,255,255,0.35)',
+              transition: 'all 0.4s ease',
+              border: 'none',
+              cursor: 'pointer',
+            }}
+          />
+        ))}
       </div>
 
-      {/* Content */}
       <div className="relative z-10 text-center px-6 max-w-3xl mx-auto">
         <p className="text-[10px] tracking-[0.5em] uppercase text-[#D4AF37] mb-6 animate-fade-up">
-          Curated Cultural Heritage
+          {language === 'en' ? 'Curated Cultural Heritage' : 'የተጠናቀረ የባህል ቅርስ'}
         </p>
-        <h1 className="font-serif text-5xl md:text-7xl text-white leading-tight mb-6 animate-fade-up delay-100">
-          Where History<br />
-          <em className="text-[#D4AF37]">Finds a Home</em>
+        <h1
+          key={idx}
+          className="font-serif text-5xl md:text-7xl text-white leading-tight mb-6"
+          style={{ animation: 'fade-up 0.8s ease-out forwards' }}
+        >
+          {HERO_SLIDES[idx].top[language]}<br />
+          <em className="text-[#D4AF37]">{HERO_SLIDES[idx].em[language]}</em>
         </h1>
         <p className="text-white/70 text-lg leading-relaxed mb-10 animate-fade-up delay-200 max-w-xl mx-auto">
-          Authenticated cultural artifacts, handmade pieces, and historical treasures from Ethiopia and East Africa — each with a verified story.
+          {language === 'en'
+            ? 'Authenticated cultural artifacts, handmade pieces, and historical treasures from Ethiopia and East Africa — each with a verified story.'
+            : 'ከኢትዮጵያ እና ምስራቅ አፍሪካ የተረጋገጡ የባህል ቅርሶች — እያንዳንዱ ታሪክ አለው።'}
         </p>
         <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-up delay-300">
           <button onClick={onShop} className="btn-gold px-10 py-4 text-sm">
-            Explore Collection
+            {language === 'en' ? 'Explore Collection' : 'ስብስቡን ያስሙ'}
           </button>
           <button onClick={() => scrollTo('about')} className="border border-white/40 text-white px-10 py-4 text-xs tracking-widest uppercase hover:border-[#D4AF37] hover:text-[#D4AF37] transition-all">
-            Our Story
+            {language === 'en' ? 'Our Story' : 'ታሪካችን'}
           </button>
         </div>
       </div>
 
-      {/* Scroll cue */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-fade-up delay-400">
-        <span className="text-[9px] tracking-[0.3em] uppercase text-white/40">Scroll</span>
+      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20">
+        <span className="text-[9px] tracking-[0.3em] uppercase text-white/40">
+          {language === 'en' ? 'Scroll' : 'ወደ ታች'}
+        </span>
         <ChevronDown className="w-4 h-4 text-[#D4AF37] animate-bounce" />
       </div>
     </section>
@@ -444,6 +526,8 @@ function Contact() {
 
 // ── Footer ────────────────────────────────────────────────────────────────────
 function Footer() {
+  const { language } = useAppStore();
+  const navLabels = language === 'en' ? NAV_LINKS_EN : NAV_LINKS_AM;
   return (
     <footer className="bg-[#1A0F0A] text-white py-16">
       <div className="max-w-7xl mx-auto px-6">
@@ -456,27 +540,34 @@ function Footer() {
             </p>
           </div>
           <div>
-            <p className="text-[10px] tracking-widest uppercase text-[#D4AF37] mb-4">Navigate</p>
+            <p className="text-[10px] tracking-widest uppercase text-[#D4AF37] mb-4">
+              {language === 'en' ? 'Navigate' : 'ዳሰሳ'}
+            </p>
             <div className="flex flex-col gap-2">
-              {NAV_LINKS.map(l => (
-                <button key={l} onClick={() => scrollTo(l.toLowerCase())}
+              {NAV_IDS.map((id, i) => (
+                <button key={id} onClick={() => scrollTo(id)}
                   className="text-sm text-white/40 hover:text-[#D4AF37] transition-colors text-left tracking-wider">
-                  {l}
+                  {navLabels[i]}
                 </button>
               ))}
             </div>
           </div>
           <div>
-            <p className="text-[10px] tracking-widest uppercase text-[#D4AF37] mb-4">Categories</p>
+            <p className="text-[10px] tracking-widest uppercase text-[#D4AF37] mb-4">
+              {language === 'en' ? 'Categories' : 'ምድቦች'}
+            </p>
             <div className="flex flex-col gap-2">
-              {['Pottery', 'Jewelry', 'Textiles', 'Wood Carvings', 'Religious Art', 'Coins'].map(c => (
+              {(language === 'en'
+                ? ['Pottery', 'Jewelry', 'Necklaces', 'Textiles', 'Religious Art', 'Coins']
+                : ['የሰክላ ዕቃ', 'ጌጣጌጥ', 'አንገትሃሮች', 'የሰክላ ድሮች', 'የድሮስና ስዘት', 'ሳንቲሞች']
+              ).map(c => (
                 <span key={c} className="text-sm text-white/40 tracking-wider">{c}</span>
               ))}
             </div>
           </div>
         </div>
         <div className="border-t border-white/10 pt-6 flex flex-col md:flex-row justify-between items-center gap-3 text-xs text-white/20 tracking-wider">
-          <span>© 2026 Axum Artifact Gallery. All rights reserved.</span>
+          <span>© 2026 Axum Artifact Gallery. {language === 'en' ? 'All rights reserved.' : 'ሁሉም መብቶች የተጠበቁ።'}</span>
           <span>Sample pieces shown for demonstration purposes only.</span>
         </div>
       </div>
